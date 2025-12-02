@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Copy, Check, FileText, Sparkles } from 'lucide-react';
+import { Copy, Check, Terminal, FileJson } from 'lucide-react';
 
 interface BuildingDisplayProps {
   prompt: string | null;
@@ -19,72 +19,77 @@ const BuildingDisplay: React.FC<BuildingDisplayProps> = ({ prompt }) => {
 
   if (!prompt) {
     return (
-      <div className="w-full h-full min-h-[500px] bg-white/50 backdrop-blur-sm rounded-2xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-8 text-center shadow-inner">
-        <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm">
-          <FileText className="w-10 h-10 text-slate-400" />
+      <div className="w-full h-full min-h-[400px] bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center p-8 text-center relative overflow-hidden group">
+         <div className="absolute inset-0 bg-grid-slate-200 opacity-50"></div>
+         <div className="relative z-10">
+            <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition-transform duration-300">
+            <Terminal className="w-8 h-8 text-slate-400" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-700 mb-2">설계지시서</h3>
+            <p className="text-slate-400 text-sm max-w-[200px] mx-auto leading-relaxed">
+            왼쪽 패널에서 제품을 선택하고 생성 버튼을 눌러주세요.
+            </p>
         </div>
-        <h3 className="text-xl font-bold text-slate-600 mb-2 font-serif">프롬프트 대기중</h3>
-        <p className="text-slate-500 max-w-xs text-sm">왼쪽 패널에서 제품을 선택하고 생성 버튼을 눌러주세요.</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col h-full min-h-[500px]">
-      <div className="bg-slate-50 p-4 border-b border-slate-200 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.5)]"></span>
-            <span className="text-slate-600 font-mono text-sm tracking-wide font-bold">GEMINI_MANUAL_PROMPT.txt</span>
+    <div className="w-full bg-slate-900 text-slate-300 rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[600px] md:h-full relative border border-slate-700 ring-4 ring-slate-200/50">
+      
+      {/* Header */}
+      <div className="bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center sticky top-0 z-20">
+        <div className="flex items-center gap-3">
+            <div className="w-3 h-3 rounded-full bg-red-500"></div>
+            <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div className="w-3 h-3 rounded-full bg-green-500"></div>
         </div>
-        <div className="text-xs text-slate-400 uppercase tracking-widest font-semibold">Ready to Copy</div>
+        <div className="flex items-center gap-2">
+            <FileJson className="w-4 h-4 text-teal-500" />
+            <span className="text-xs font-mono font-bold text-slate-400">PROMPT_GENERATED</span>
+        </div>
       </div>
       
-      <div className="flex-grow p-6 md:p-8 overflow-auto bg-slate-50/30">
-        <pre className="whitespace-pre-wrap font-mono text-slate-600 text-sm md:text-base leading-relaxed opacity-90">
+      {/* Content */}
+      <div className="flex-grow p-6 overflow-auto custom-scrollbar relative">
+        <div className="absolute top-0 left-0 w-full h-full pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')] opacity-20"></div>
+        <pre className="relative z-10 whitespace-pre-wrap font-mono text-xs md:text-sm leading-relaxed text-teal-50/90 selection:bg-teal-900 selection:text-white">
             {prompt}
         </pre>
       </div>
 
-      <div className="p-6 bg-white border-t border-slate-100 space-y-3">
-        <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
-            <h4 className="text-blue-800 font-bold text-sm mb-2 flex items-center gap-2">
-                <SparklesIcon className="w-4 h-4" /> Gemini 이미지 생성 가이드
-            </h4>
-            <ul className="text-xs text-blue-700 space-y-1.5 list-disc pl-4">
-                <li><strong>1단계:</strong> 위 프롬프트를 복사하여 Gemini 창에 붙여넣으세요.</li>
-                <li><strong>2단계 (필수):</strong> <span className="underline font-bold">유사나 제품 설명서(PDF)</span> 전체를 Gemini에 함께 업로드하세요.</li>
-                <li>AI가 PDF 내에서 선택한 제품({prompt.match(/'(.*?)'/)?.[1] || '제품'}) 페이지를 찾아 <strong>정확한 모양과 색상</strong>을 반영합니다.</li>
-            </ul>
+      {/* Action Bar */}
+      <div className="p-4 bg-slate-950 border-t border-slate-800 sticky bottom-0 z-30 space-y-3">
+        
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-teal-900/20 border border-teal-900/50">
+             <div className="mt-1 w-2 h-2 rounded-full bg-teal-500 animate-pulse flex-shrink-0"></div>
+             <p className="text-[11px] text-teal-400 leading-snug">
+                <strong className="block mb-1 text-teal-300">사용 가이드:</strong>
+                1. 복사 버튼 클릭 → 2. Gemini에 붙여넣기 → 3. <span className="underline decoration-teal-500/50">제품 PDF 파일 업로드 필수</span>
+             </p>
         </div>
 
         <button 
           onClick={handleCopy}
-          className={`w-full py-4 rounded-xl font-bold text-lg tracking-wide shadow-lg transition-all transform flex items-center justify-center gap-3
+          className={`w-full py-4 rounded-xl font-bold text-base tracking-wide shadow-lg transition-all transform flex items-center justify-center gap-3
             ${copied 
-              ? 'bg-teal-600 text-white scale-[0.98]' 
-              : 'bg-slate-800 text-white hover:bg-slate-700 hover:scale-[1.02] active:scale-[0.98]'
+              ? 'bg-teal-500 text-slate-900 scale-[0.98]' 
+              : 'bg-white text-slate-900 hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]'
             }`}
         >
           {copied ? (
             <>
-              <Check className="w-5 h-5" /> 복사 완료!
+              <Check className="w-5 h-5" /> Copied to Clipboard
             </>
           ) : (
             <>
-              <Copy className="w-5 h-5" /> 프롬프트 복사하기
+              <Copy className="w-5 h-5" /> Copy Prompt Code
             </>
           )}
         </button>
-        <p className="text-center text-slate-400 text-xs mt-2">
-            복사한 내용을 <a href="https://gemini.google.com" target="_blank" rel="noreferrer" className="text-blue-500 hover:underline font-semibold">Google Gemini</a>에 PDF와 함께 붙여넣으세요.
-        </p>
       </div>
     </div>
   );
 };
-
-const SparklesIcon = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-);
 
 export default BuildingDisplay;
